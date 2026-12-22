@@ -335,6 +335,11 @@ If this node saved you a lookup, a star helps other n8n users find it.
 
 [![Star History Chart](https://api.star-history.com/svg?repos=sirenic-eu/n8n-nodes-sirenic&type=Date)](https://star-history.com/#sirenic-eu/n8n-nodes-sirenic&Date)
 
+## Open data pages by Sirenic
+
+- [Business failures and creations by département](https://sirenic.eu/barometre): daily barometer from the BODACC and the INSEE Sirene register, free JSON at `/v1/barometre`.
+- [Industry radar](https://sirenic.eu/radar/industrie): factory and warehouse permits (paid), company by company, each month.
+
 ## License
 
 MIT
