@@ -83,8 +83,8 @@ The pieces are also sold on their own: *Prepare E-Invoicing* ($0.02), *Verify IB
 *Verify VAT Number* ($0.003).
 
 The same check, what it catches and what it cannot catch:
-[verify a supplier before payment](https://api.sirenic.eu/en/use-cases/verify-supplier-before-payment-identity-vat-iban)
-and [get your supplier master data ready for French e-invoicing](https://api.sirenic.eu/en/use-cases/french-e-invoicing-get-your-supplier-master-data-ready).
+[verify a supplier before payment](https://api.sirenic.eu/en/use-cases/verify-supplier-before-payment-identity-vat-iban?utm_source=n8n&utm_campaign=readme-noeud)
+and [get your supplier master data ready for French e-invoicing](https://api.sirenic.eu/en/use-cases/french-e-invoicing-get-your-supplier-master-data-ready?utm_source=n8n&utm_campaign=readme-noeud).
 
 ## What else you can do
 
@@ -167,7 +167,7 @@ channel and the node reads its events back for free.
 Detection runs **daily**, aligned on how often the official sources publish: the BODACC
 issues one edition a day. Nobody can honestly offer real time on registry data.
 What a watch reports and what it cannot see:
-[monitor a customer portfolio with daily alerts](https://api.sirenic.eu/en/use-cases/monitor-customer-portfolio-daily-alerts-signed-webhook).
+[monitor a customer portfolio with daily alerts](https://api.sirenic.eu/en/use-cases/monitor-customer-portfolio-daily-alerts-signed-webhook?utm_source=n8n&utm_campaign=readme-noeud).
 
 ## Setup
 
@@ -180,10 +180,10 @@ Same routes, same prices, same responses. Only the payment header differs.
 
 | | **API Key** (default) | **Wallet** (x402) |
 | --- | --- | --- |
-| What you hold | A key from [api.sirenic.eu/compte](https://api.sirenic.eu/compte), created with an e-mail and a magic link | A Base private key funded with USDC |
+| What you hold | A key from [api.sirenic.eu/compte](https://api.sirenic.eu/compte?utm_source=n8n&utm_campaign=readme-noeud), created with an e-mail and a magic link | A Base private key funded with USDC |
 | How you pay | Prepaid credits, in euros | A USDC payment signed per call |
 | Account | Yes | None at all |
-| Free tier | 150 calls a month, up to EUR 2 of value, on most routes ([the price list](https://api.sirenic.eu/en/offres#grille) says which) | None |
+| Free tier | 150 calls a month, up to EUR 2 of value, on most routes ([the price list](https://api.sirenic.eu/en/offres?utm_source=n8n&utm_campaign=readme-noeud#grille) says which) | None |
 | Ceiling | Refuses a call whose quote would cross the ceiling, before sending the key (a deed download is checked after the call) | Refuses a quote above the cap, before signing |
 
 **Which one?** If you are a finance, CRM or procurement team, take the API key:
@@ -192,8 +192,9 @@ anyone who would rather not open an account at all: it is the only rail that nee
 no e-mail address.
 
 Ready-made workflows take the API-key rail with n8n's native nodes (HTTP Request, MCP
-Client Tool) instead of this community node, so they also run on n8n Cloud: twelve at
-<https://api.sirenic.eu/workflows>, and two more in the
+Client Tool) instead of this community node, so they also run on n8n Cloud: twelve on the
+[Sirenic workflows page, with their cost per run](https://api.sirenic.eu/en/workflows?utm_source=n8n&utm_campaign=readme-noeud),
+and two more in the
 [`templates/`](https://github.com/sirenic-eu/n8n-nodes-sirenic/tree/main/templates)
 folder of this repository (weekly default-risk scoring of a customer book, e-invoicing
 readiness audit), on routes the twelve do not call.
@@ -303,9 +304,9 @@ Requires n8n with Node.js ≥ 22.22. No runtime dependencies: everything is bund
 
 ## Resources
 
-- API documentation: <https://api.sirenic.eu>
-- Use cases, step by step: <https://api.sirenic.eu/en/use-cases>
-- About the service and how every answer describes itself: <https://api.sirenic.eu/en/about>
+- [API reference, one page per route with its price](https://api.sirenic.eu/en/api?utm_source=n8n&utm_campaign=readme-noeud)
+- [Use cases, step by step](https://api.sirenic.eu/en/use-cases?utm_source=n8n&utm_campaign=readme-noeud)
+- [About the service and how every answer describes itself](https://api.sirenic.eu/en/about?utm_source=n8n&utm_campaign=readme-noeud)
 - Machine-readable tool list: <https://api.sirenic.eu/llms.txt>
 - x402 protocol: <https://x402.org>
 
@@ -327,7 +328,7 @@ A KYB file, a PDF report or a briefing carries a verification number (`X-Sirenic
 [![Sirenic](https://api.sirenic.eu/badge/{number}.svg)](https://api.sirenic.eu/verifier/{number}?utm_source=badge)
 ```
 
-French labels (`?lang=fr` on the image) and details: [api.sirenic.eu/en/connectors](https://api.sirenic.eu/en/connectors#badge).
+French labels (`?lang=fr` on the image) and details: [api.sirenic.eu/en/connectors](https://api.sirenic.eu/en/connectors?utm_source=n8n&utm_campaign=readme-noeud#badge).
 
 ## Star this repo
 

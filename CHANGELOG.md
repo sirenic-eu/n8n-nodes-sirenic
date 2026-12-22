@@ -24,6 +24,22 @@ on most routes. It said "on routes at $0.05 or less".
 The API closed that route: it answers 410. The node offered it still. A workflow saved with
 Czechia is refused before any call, with the seven countries covered.
 
+### The documentation links open pages a person can read, and say they come from n8n
+
+The n8n.io integration pages show the links of the node's codex: "Sirenic API docs"
+pointed to the home page and "Sirenic authentication docs" to `llms.txt`, a text file
+written for agents. They now open the API reference (`/en/api`, one page per route with
+its price and a sample) and the connectors page (`/en/connectors`, the API key and OAuth
+explained), on the Sirenic node and on the Sirenic Trigger. The README links to the
+same kind of pages: the API reference, the use cases, the about page, the workflows page
+(in English, where it pointed to the French one) and the account page.
+
+Every link to a Sirenic page carries `utm_source=n8n` and a campaign: `integration` and
+`integration-trigger` for the codex, `readme-noeud` for the README. Sirenic counts
+sign-ups per channel and per week, without cookies and without storing anything about
+the visitor; links to files (`llms.txt`) are left as they are, since no page follows
+them.
+
 ## 0.19.0 (2026-11-20)
 
 ### Get European Company offers the seventeen registers the API serves

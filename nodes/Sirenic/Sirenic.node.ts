@@ -333,9 +333,15 @@ export class Sirenic implements INodeType {
 		// the name "Sirenic" means nothing to them.
 		codex: {
 			categories: ['Data & Storage', 'Finance & Accounting', 'Sales'],
+			// These two links are shown on the n8n.io integration page ("Sirenic API docs",
+			// "Sirenic authentication docs") and as help links in the editor. They point to
+			// pages a person can read, tagged so that a sign-up coming from n8n is counted
+			// as such (utm_source=n8n, campaign `integration`).
 			resources: {
-				primaryDocumentation: [{ url: 'https://api.sirenic.eu' }],
-				credentialDocumentation: [{ url: 'https://api.sirenic.eu/llms.txt' }],
+				primaryDocumentation: [{ url: 'https://api.sirenic.eu/en/api?utm_source=n8n&utm_campaign=integration' }],
+				credentialDocumentation: [
+					{ url: 'https://api.sirenic.eu/en/connectors?utm_source=n8n&utm_campaign=integration' },
+				],
 			},
 			alias: [
 				'KYB', 'KYC', 'AML', 'compliance', 'due diligence', 'sanctions', 'screening',

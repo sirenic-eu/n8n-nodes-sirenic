@@ -172,7 +172,12 @@ export class SirenicTrigger implements INodeType {
 		],
 		codex: {
 			categories: ['Data & Storage', 'Finance & Accounting'],
-			resources: { primaryDocumentation: [{ url: 'https://api.sirenic.eu' }] },
+			// Shown on the n8n.io integration page of the trigger ("Sirenic Trigger API docs").
+			resources: {
+				primaryDocumentation: [
+					{ url: 'https://api.sirenic.eu/en/api?utm_source=n8n&utm_campaign=integration-trigger' },
+				],
+			},
 			alias: [
 				'monitoring', 'watch', 'surveillance', 'insolvency', 'BODACC',
 				'company', 'KYB', 'compliance', 'alert', 'webhook',
