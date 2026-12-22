@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.19.1 (unreleased)
+
+### The prices shown are the ones the API serves
+
+Sirenic changed part of its price list on 23 November 2026, three days after 0.19.0. Six
+operations still showed the old price: Get Company Profile $0.01 (was $0.005), Get Company
+File from $0.01 (was $0.005), Get Financials $0.03 (was $0.01), Get KYB File $0.90 (was
+$0.15), Get KYB Batch $0.63 per company (was $0.105) and Get PDF Report $2.00 (was $0.50).
+What was paid never came from these texts: the node signs or accepts the quote of the API,
+under the ceilings of the credential.
+
+Get PDF Report and Get KYB Batch now quote above the default Max Amount Per Call ($1.00) of
+the wallet rail, which is unchanged: their descriptions and the README say to raise it.
+
+The free tier is described as the API applies it: 150 calls a month, up to EUR 2 of value,
+on most routes. It said "on routes at $0.05 or less".
+
+`npm run grille` now also compares the price written in each operation with the served one.
+
+### Get Insolvency Record no longer offers Czechia
+
+The API closed that route: it answers 410. The node offered it still. A workflow saved with
+Czechia is refused before any call, with the seven countries covered.
+
 ## 0.19.0 (2026-11-20)
 
 ### Get European Company offers the seventeen registers the API serves

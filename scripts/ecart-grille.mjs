@@ -72,7 +72,7 @@ for (const [chemin, verbes] of Object.entries(openapi.paths)) {
 	// check then reported "63 routes" for 63 SHAPES. So we group them.
 	const cle = forme(chemin);
 	if (!grille.has(cle)) grille.set(cle, []);
-	grille.get(cle).push({ chemin, prix: String(op['x-price']).split(' ')[0] });
+	grille.get(cle).push({ chemin, prix: String(op['x-price']).split(' ')[0].replace(/\.$/, '') });
 }
 
 const formesNoeud = new Set([...cheminsNoeud].map(forme));
@@ -95,3 +95,32 @@ for (const [, routes] of manquants.sort((a, b) => a[1][0].chemin.localeCompare(b
 
 const couvertes = nbRoutes - nbManquantes;
 console.log(`\nCouverture : ${couvertes}/${nbRoutes} routes payantes (${Math.round((couvertes / nbRoutes) * 100)} %).`);
+
+/**
+ * The price written in an operation's description against the served one.
+ *
+ * On 2026-12-22 six operations still showed the prices of before 23 November
+ * (KYB $0.15 for $0.90): the paths matched, so the check above saw nothing.
+ * Rule: every price the grid serves for the path of an operation, twins of a
+ * European country included, is written in its description. Exit code 1 on a gap.
+ */
+const ecarts = [];
+let operationsLues = 0;
+for (const bloc of source.split(/\n\t{3}\{\n\t{4}value: /).slice(1)) {
+	const nom = /^'([^']+)'/.exec(bloc)?.[1];
+	// Bounded to the fields of the operation: a field has a description of its own.
+	const entete = bloc.split(/\n\t{4}fields:/)[0];
+	const description = /\n\t{4}description:\s*'((?:[^'\\]|\\.)*)'/.exec(entete)?.[1] ?? '';
+	const chemins = [...entete.matchAll(/`(\/v1\/[^\n]*)/g)].map(([, brut]) => normaliser(brut));
+	if (!nom || chemins.length === 0) continue;
+	operationsLues += 1;
+	const servis = new Set(chemins.flatMap((c) => (grille.get(forme(c)) ?? []).map((r) => r.prix)));
+	const absents = [...servis].filter((prix) => {
+		const montant = Number(prix.replace('$', ''));
+		return ![...description.matchAll(/\$(\d+(?:\.\d+)?)/g)].some(([, ecrit]) => Number(ecrit) === montant);
+	});
+	if (absents.length > 0) ecarts.push(`${nom}: served at ${absents.join(', ')}, not written in its description`);
+}
+console.log(`\n🟡 Price not written as served (${ecarts.length} of ${operationsLues} operations read):`);
+for (const e of ecarts) console.log(`   ${e}`);
+if (ecarts.length > 0) process.exitCode = 1;

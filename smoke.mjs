@@ -89,7 +89,7 @@ try {
 		privateKey: key,
 		baseUrl: 'https://api.sirenic.eu',
 		payTo: '0x76A672EEe56D29D475b0715cc03B8C99D70EC8A2',
-		maxAmountPerCall: 0.01, // KYB costs $0.15 — must be refused
+		maxAmountPerCall: 0.01, // KYB costs $0.90, must be refused
 		maxAmountPerExecution: 5,
 	});
 	await node.execute.call(ctx);

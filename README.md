@@ -10,7 +10,7 @@ registers.
 Sirenic is paid per call, on either of two rails with the same routes and the same prices:
 an **API key** charged against prepaid credits (the default: no wallet, no crypto), or
 [x402](https://x402.org), where each request settles a small USDC payment on Base from your
-own wallet, with no account at all. A single paid call costs **$0.002** to **$1.00**;
+own wallet, with no account at all. A single paid call costs **$0.002** to **$2.00**;
 batch operations, prospect lists and watches are priced per company, per page or per
 target. You only pay for calls that succeed.
 
@@ -92,14 +92,14 @@ and [get your supplier master data ready for French e-invoicing](https://api.sir
 |---|---|---:|
 | **Suggest Names** | "I have a name, what is its SIREN?": up to 5 matches with city and activity code | **free** |
 | **Search Company** | "Which company is this, exactly?": by name, with a confidence score, and it forgives typos | $0.002 |
-| **Get Company Profile** | Legal name, form, head office, activity, workforce, officers, VAT number | $0.005 |
-| **Get Company File** | Several things about one company without chaining calls: you pick the blocks | $0.005 + per block, max $0.35 |
+| **Get Company Profile** | Legal name, form, head office, activity, workforce, officers, VAT number | $0.01 |
+| **Get Company File** | Several things about one company without chaining calls: you pick the blocks | $0.01 + per block, max $0.35 |
 | **Search BODACC Announcements** | The other direction: *which* companies entered insolvency in this department this week | $0.03 |
-| **Get KYB File** | Everything to onboard a supplier in one call, including sanctions screening | $0.15 |
+| **Get KYB File** | Everything to onboard a supplier in one call, including sanctions screening | $0.90 |
 | **Screen Sanctions** | A name against 6 official lists (UN, EU, OFAC, UK, French freezes, Swiss SECO) | $0.02 |
 | **Get European Company** | One schema across the seventeen national registers listed under *Coverage* | $0.01 |
 | **Get Company Officers** (EU) | Officers and board members from seven national registers, one schema: CY, DK, EE, GB, LV, NO, RO | $0.01 |
-| **Get Insolvency Record** (EU) | Insolvency proceedings from eight official registers: CH, CZ, GB, HR, IE, LT, LV, RO | $0.02 |
+| **Get Insolvency Record** (EU) | Insolvency proceedings from seven official registers: CH, GB, HR, IE, LT, LV, RO | $0.02 (IE $0.01) |
 | **Verify Invoice** | The three identifiers printed on an invoice at once: SIREN against Sirene, VAT against VIES, IBAN form and bank | $0.02 |
 | **Compare French Companies** | Two to five side by side: per-axis rankings only, never an overall winner | $0.12 per company |
 | **Get Expiring Public Contracts** | Public contracts whose estimated end date falls in your window: buyers re-tender 4 to 9 months ahead | $0.05 |
@@ -183,7 +183,7 @@ Same routes, same prices, same responses. Only the payment header differs.
 | What you hold | A key from [api.sirenic.eu/compte](https://api.sirenic.eu/compte), created with an e-mail and a magic link | A Base private key funded with USDC |
 | How you pay | Prepaid credits, in euros | A USDC payment signed per call |
 | Account | Yes | None at all |
-| Free tier | 150 calls a month on routes at $0.05 or less | None |
+| Free tier | 150 calls a month, up to EUR 2 of value, on most routes ([the price list](https://api.sirenic.eu/en/offres#grille) says which) | None |
 | Ceiling | Refuses a call whose quote would cross the ceiling, before sending the key (a deed download is checked after the call) | Refuses a quote above the cap, before signing |
 
 **Which one?** If you are a finance, CRM or procurement team, take the API key:
@@ -218,7 +218,7 @@ funds:
 
 | Setting | Default | What it does |
 |---|---|---|
-| **Max Amount Per Call** | $1.00 | The node refuses to sign a quote above this, whatever the API asks |
+| **Max Amount Per Call** | $1.00 | The node refuses to sign a quote above this, whatever the API asks. *Get PDF Report* ($2.00) and *Get KYB Batch* ($1.26 for two companies) quote above the default: raise it to buy them |
 | **Max Amount Per Execution** | $5.00 | Ceiling across every item of one execution, your protection against a loop over 10 000 rows |
 | **Expected Payment Address** | Sirenic's address | The node refuses to pay anyone else, so a spoofed endpoint cannot redirect funds |
 

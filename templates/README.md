@@ -32,7 +32,7 @@ Any n8n, Cloud or self-hosted, plus the Header Auth credential above.
 
 Test SIREN: 552032534 (Danone). Docs: <https://api.sirenic.eu> (OpenAPI, MCP, pricing).
 Pay-per-call on prepaid credits, no subscription; a verified account gets 150 free calls a
-month on routes at $0.05 or less; failed requests are never billed.
+month, up to EUR 2 of value, on most routes; failed requests are never billed.
 
 ## Checks before publishing
 

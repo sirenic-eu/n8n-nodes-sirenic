@@ -326,7 +326,7 @@ export const RESOURCES: Resource[] = [
 				name: 'Get Profile',
 				action: 'Get a company profile',
 				description:
-					'Full French company profile by SIREN, from the official company registry: legal name, form, head office, activity code, workforce, officers, VAT number. ($0.005).',
+					'Full French company profile by SIREN, from the official company registry: legal name, form, head office, activity code, workforce, officers, VAT number. ($0.01).',
 				path: (p) => `/v1/entreprise/${enc(p('siren'))}`,
 				fields: [SIREN],
 			},
@@ -511,7 +511,7 @@ export const RESOURCES: Resource[] = [
 				name: 'Get Company File (Pick Blocks)',
 				action: 'Get a company file with chosen blocks',
 				description:
-					'One call instead of ten: the identity base plus only the blocks you ask for. Available blocks: etablissements, alertes_bodacc, finances, marches_publics, marches_publics_ue, lobbying, risques_industriels, agrements, pi, documents, facturation_prep, score. Each block costs exactly what its own operation costs, so grouping never costs more than calling separately, and the total is capped at $0.35. A block that cannot be served is named with its reason. ($0.005 base + per block, max $0.35).',
+					'One call instead of ten: the identity base plus only the blocks you ask for. Available blocks: etablissements, alertes_bodacc, finances, marches_publics, marches_publics_ue, lobbying, risques_industriels, agrements, pi, documents, facturation_prep, score. Each block costs exactly what its own operation costs, so grouping never costs more than calling separately, and the total is capped at $0.35. A block that cannot be served is named with its reason. ($0.01 base + per block, max $0.35).',
 				path: (p) => `/v1/entreprise/${enc(p('siren'))}/dossier?blocs=${enc(p('blocs'))}`,
 				fields: [
 					SIREN,
@@ -532,7 +532,7 @@ export const RESOURCES: Resource[] = [
 				name: 'Get KYB File',
 				action: 'Get a full KYB file',
 				description:
-					'KYB (Know Your Business) due diligence, everything needed to onboard a supplier in one call: identity, officers, insolvency alerts, filed financials, sanctions screening, computed VAT number. ($0.15).',
+					'KYB (Know Your Business) due diligence, everything needed to onboard a supplier in one call: identity, officers, insolvency alerts, filed financials, sanctions screening, computed VAT number. ($0.90).',
 				path: (p) => `/v1/kyb/${enc(p('siren'))}`,
 				fields: [SIREN],
 			},
@@ -541,7 +541,7 @@ export const RESOURCES: Resource[] = [
 				name: 'Get KYB Batch',
 				action: 'Get KYB files for a list of companies',
 				description:
-					'Two to 100 KYB files in one call, billed per company at 30% off the unit price. Built for onboarding a supplier catalogue. ($0.105 per company).',
+					'Two to 100 KYB files in one call, billed per company at 30% off the unit price. Built for onboarding a supplier catalogue. Two companies already quote at $1.26: on the wallet rail, raise Max Amount Per Call (default $1.00) first. ($0.63 per company).',
 				path: (p) => `/v1/kyb/batch?sirens=${enc(p('sirens'))}`,
 				fields: [
 					{
@@ -567,7 +567,8 @@ export const RESOURCES: Resource[] = [
 				value: 'getReport',
 				name: 'Get PDF Report',
 				action: 'Get a company report as a PDF',
-				description: 'A readable company report as a PDF document. ($0.50).',
+				description:
+					'A readable company report as a PDF document. On the wallet rail, raise Max Amount Per Call (default $1.00) first. ($2.00).',
 				path: (p) => `/v1/rapport/${enc(p('siren'))}`,
 				fields: [SIREN],
 			},
@@ -662,7 +663,7 @@ export const RESOURCES: Resource[] = [
 				name: 'Get Financials',
 				action: 'Get filed annual financials',
 				description:
-					'Annual accounts and ratios from filed financial statements, one entry per fiscal year. Each response states whether the figures are statutory or consolidated accounts, and flags series where the official source conflates the two. ($0.01).',
+					'Annual accounts and ratios from filed financial statements, one entry per fiscal year. Each response states whether the figures are statutory or consolidated accounts, and flags series where the official source conflates the two. ($0.03).',
 				path: (p) => `/v1/entreprise/${enc(p('siren'))}/finances`,
 				fields: [SIREN],
 			},
@@ -1255,30 +1256,37 @@ export const RESOURCES: Resource[] = [
 				notFoundIsEmpty: true,
 			},
 					/**
-			 * // Coverage and licence, said before the call rather than after. // Eight registers only
-			 * (CH, CZ, GB, HR, IE, LT, LV, RO): a country absent from // the list above has no route here
+			 * // Coverage and licence, said before the call rather than after. // Seven registers only
+			 * (CH, GB, HR, IE, LT, LV, RO): a country absent from // the list above has no route here
 			 * — that is not an empty record. // An absence of proceeding is a measured fact on a complete
-			 * register in GB, LV, // HR, LT, IE, RO and CZ (publication being compulsory there), but NOT
+			 * register in GB, LV, // HR, LT, IE and RO (publication being compulsory there), but NOT
 			 * in CH: // the SOGC/SHAB online archive only starts in 2021, so a bankruptcy older than //
 			 * that is outside the window, not absent. // Freshness differs by country: GB and CH are live,
-			 * LV, HR, LT and IE are daily // snapshots, RO is a monthly snapshot, CZ is an incremental
-			 * ISIR stock dated by // collecte_le. The routes fail closed (503) rather than answer on a
-			 * stale stock. // CZ serves legal persons only: a natural person's IČO (sole trader, farmer)
-			 * is // refused with 404 entreprise_individuelle_non_servie and is never cleared. //
+			 * LV, HR, LT and IE are daily // snapshots, RO is a monthly snapshot. The routes fail closed (503) rather than answer on a
+			 * stale stock. // CZ was closed by the API (410, seen on
+			 * 2026-12-22). //
 			 * Natural-person debtors are excluded at ingestion (GDPR minimisation), and the //
 			 * practitioners reported carry name and role only, never an address; HR returns // the facts
 			 * extracted from court decisions, never the decision text. // Licences: GB Open Government
 			 * Licence v3.0 (Companies House) · LV Uzņēmumu // reģistrs, CC0 · HR Sudski registar (Ministry
 			 * of Justice), attribution // required · LT data.gov.lt CC BY 4.0 · IE CRO CC BY 4.0 · RO ONRC
-			 * // data.gov.ro CC BY 4.0 · CZ ISIR (Ministerstvo spravedlnosti ČR) · // CH SOGC/SHAB (SECO).
+			 * // data.gov.ro CC BY 4.0 · // CH SOGC/SHAB (SECO).
 			 */
 			{
 				value: 'getInsolvency',
 				name: 'Get Insolvency Record',
 				action: 'Get a company insolvency record',
 				description:
-					'Insolvency proceedings for a company, from the official register of each country covered (CH, CZ, GB, HR, IE, LT, LV, RO): dates, court and case reference. No proceeding is an explicit measured answer, except Switzerland (archive since 2021) and Czechia (legal persons only). ($0.02).',
-				path: (p) => `/v1/eu/entreprise/${enc(p('country'))}/${enc(p('companyId'))}/insolvabilite`,
+					'Insolvency proceedings for a company, from the official register of each country covered (CH, GB, HR, IE, LT, LV, RO): dates, court and case reference. No proceeding is an explicit measured answer, except in Switzerland (archive since 2021). ($0.02, Ireland $0.01).',
+				path: (p) => {
+					// Closed by the API (410 route_fermee): a workflow saved with this country says so, before any call.
+					if (p('country') === 'CZ') {
+						throw new Error(
+							'Insolvency records are no longer served for Czechia: Sirenic closed this route. Countries covered: CH, GB, HR, IE, LT, LV, RO.',
+						);
+					}
+					return `/v1/eu/entreprise/${enc(p('country'))}/${enc(p('companyId'))}/insolvabilite`;
+				},
 				fields: [
 					{
 						name: 'country',
@@ -1289,7 +1297,6 @@ export const RESOURCES: Resource[] = [
 						description: 'National insolvency register to query.',
 						options: [
 							{ name: 'Croatia', value: 'HR' },
-							{ name: 'Czechia', value: 'CZ' },
 							{ name: 'Ireland', value: 'IE' },
 							{ name: 'Latvia', value: 'LV' },
 							{ name: 'Lithuania', value: 'LT' },
@@ -1304,7 +1311,7 @@ export const RESOURCES: Resource[] = [
 						type: 'string',
 						required: true,
 						placeholder: 'NI017460',
-						description: 'The register\'s own identifier, under its own name in the API: CH the UID CHE-138.657.350 (id) · CZ an eight-digit IČO (ico) · GB the Companies House company number (company_number) · HR an eleven-digit OIB, an 8- or 9-digit MBS also accepted (oib) · IE a CRO number of one to seven digits (numero) · LT a nine-digit JAR code (kodas) · LV an eleven-digit registration number (regnr) · RO the CUI, RO prefix accepted (cui).',
+						description: 'The register\'s own identifier, under its own name in the API: CH the UID CHE-138.657.350 (id) · GB the Companies House company number (company_number) · HR an eleven-digit OIB, an 8- or 9-digit MBS also accepted (oib) · IE a CRO number of one to seven digits (numero) · LT a nine-digit JAR code (kodas) · LV an eleven-digit registration number (regnr) · RO the CUI, RO prefix accepted (cui).',
 					},
 				],
 			},

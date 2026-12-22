@@ -19,7 +19,7 @@ import type {
  * and it is the reason the twelve ready-made workflows on api.sirenic.eu/workflows
  * use a plain HTTP Request node with this header instead of the community node.
  *
- * 150 calls a month are free on routes priced $0.05 or less with a verified
+ * 150 calls a month are free, up to EUR 2 of value, on most routes with a verified
  * account, so most enrichment workflows cost nothing until they scale.
  */
 export class SirenicApiKeyApi implements ICredentialType {

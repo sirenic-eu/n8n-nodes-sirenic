@@ -111,6 +111,21 @@ describe('query contract — parameters the API requires', () => {
 		}
 	});
 
+	it('the Czech insolvency route is closed (410): the country is no longer offered, and a saved workflow is refused before the call', () => {
+		const op = findOperation('europeanCompany', 'getInsolvency')!;
+		const pays = op.fields!.find((f) => f.name === 'country')!.options!.map((o) => o.value);
+		expect(pays).toEqual(['HR', 'IE', 'LV', 'LT', 'RO', 'CH', 'GB']);
+		expect(op.description).not.toContain('CZ');
+		expect(() => build('europeanCompany', 'getInsolvency', { country: 'CZ', companyId: '27082440' })).toThrow(/Czechia/);
+		expect(build('europeanCompany', 'getInsolvency', { country: 'IE', companyId: '104547' })).toBe('/v1/eu/entreprise/IE/104547/insolvabilite');
+	});
+
+	it('the operations whose quote is above the default Max Amount Per Call say so', () => {
+		for (const operation of ['getKybBatch', 'getReport']) {
+			expect(findOperation('dueDiligence', operation)!.description).toContain('Max Amount Per Call');
+		}
+	});
+
 	it('VAT numbers and IBANs are normalised before they reach the path', () => {
 		// The API validates the raw path segment: spaces would arrive as %20.
 		expect(build('invoicing', 'verifyVat', { vatNumber: 'FR 27 552032534' })).toBe(
