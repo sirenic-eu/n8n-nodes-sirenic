@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.20.0 (not published)
+## 0.20.0 (2026-12-23)
 
 ### API-key rail: the ceiling now covers deeds and watches on a person
 
