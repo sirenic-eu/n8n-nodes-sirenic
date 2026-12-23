@@ -16,6 +16,7 @@ import {
 	type CallResult,
 	type PaymentUnit,
 	type PriceUnavailable,
+	type QuotedPrice,
 } from './x402';
 
 export interface KeySettings {
@@ -52,31 +53,40 @@ function milliemesDuDevis(usd: number): number {
 	return Math.ceil(Math.round(usd * 1_000_000) / 1000);
 }
 
-/** The answer to a quote request: the quote, or an answer that is not one. */
-type Sonde = { entete: string | null } | { reponse: CallResult };
+/** The answer to a quote request: the price and the status that carried it, or an answer that is not a quote. */
+type Sonde = { prix: QuotedPrice; statut: 402 | 401 } | { reponse: CallResult };
 
 /** How every refusal of the ceiling ends. */
 const RIEN_FACTURE =
 	'Nothing was charged: the key was not sent. Raise the ceiling on the Sirenic API Key credential, or send fewer items.';
 
-/** What a refusal says when a deed was, or would be, checked after the call. */
-const PHRASE_ACTES =
-	'Deed downloads require an account: their price cannot be read without the key, so the ceiling is checked after the call; the overshoot is bounded by one deed price.';
+/**
+ * The answer the API gives, without a key, to a call it reserves to accounts: a
+ * filed deed, or a watch on a person. Its access policy runs before the x402 gate
+ * and answers 401 `compte_requis`. That status with that code, and nothing else:
+ * any other answer stays what it is.
+ */
+function corpsCompteRequis(reponse: CallResult): Record<string, unknown> | null {
+	const corps = reponse.body;
+	if (reponse.status !== 401 || typeof corps !== 'object' || corps === null) return null;
+	const champs = corps as Record<string, unknown>;
+	return champs.error === 'compte_requis' ? champs : null;
+}
+
+/** A price as the API writes it: `$0.10`, `$0.105`, `$50.00`. */
+const PRIX_ECRIT = /^\$(\d{1,9}\.\d{2,6})$/;
 
 /**
- * The answer the API gives to a deed asked for without a key. Its access
- * policy, which runs before the x402 gate, reserves filed deeds to accounts and
- * answers 401 `compte_requis`, with no quote. That status with that code, and
- * nothing else: any other answer stays what it is.
+ * The public price of a reserved call, from the `price` of its 401: the amount the
+ * same call costs with a key, written by the function that writes the price of the
+ * 402. Absent when the API could not compute it. Anything but a positive amount in
+ * that exact form is said to be unreadable, never guessed.
  */
-function estCompteRequis(reponse: CallResult): boolean {
-	const corps = reponse.body;
-	return (
-		reponse.status === 401 &&
-		typeof corps === 'object' &&
-		corps !== null &&
-		(corps as Record<string, unknown>).error === 'compte_requis'
-	);
+function prixDuCompteRequis(corps: Record<string, unknown>): QuotedPrice {
+	if (corps.price === undefined) return { usd: null, reason: 'no_price_in_account_refusal' };
+	const ecrit = typeof corps.price === 'string' ? PRIX_ECRIT.exec(corps.price)?.[1] : undefined;
+	const usd = Number(ecrit ?? 0);
+	return usd > 0 ? { usd } : { usd: null, reason: 'unreadable_price_in_account_refusal' };
 }
 
 export class SirenicKeyCaller implements AppelantSirenic {
@@ -90,9 +100,6 @@ export class SirenicKeyCaller implements AppelantSirenic {
 
 	/** Spent in this execution, in whole thousandths of a credit: an exact count. */
 	private depenseMilliemes = 0;
-
-	/** Whether a deed went out in this execution, its ceiling checked after the call. */
-	private acteApresCoup = false;
 
 	constructor(private readonly settings: KeySettings) {}
 
@@ -112,45 +119,23 @@ export class SirenicKeyCaller implements AppelantSirenic {
 		// the call is debited. Up to 0.16.0 this rail only added up what the API
 		// said it had debited and refused the NEXT call, so the call that crossed
 		// the ceiling was charged. It now reads the price of the call first, from
-		// the free quote the API returns without the key (the request Dry Run
+		// what the API answers for free without the key (the request Dry Run
 		// makes), and refuses the call that would take the execution above the
-		// ceiling, as the wallet refuses a quote before signing. Deed downloads
-		// are the one exception (below). A ceiling of 0 means no ceiling, and no
-		// quote is asked for.
+		// ceiling, as the wallet refuses a quote before signing. A ceiling of 0
+		// means no ceiling, and no price is asked for.
 		const plafond = this.settings.maxSpendPerExecution;
 		if (plafond > 0) {
 			const sonde = await this.sonder(url);
-			if ('reponse' in sonde) {
-				// Not a quote, so not a paid call: a free route answers with its data
-				// and an error stays an error, as on the wallet rail. Nothing charged.
-				if (!estCompteRequis(sonde.reponse)) return sonde.reponse;
-				// A deed: the API serves it to accounts only, and answers this
-				// request, made without the key, before any quote. Its price cannot
-				// be read without the key, so the call goes out with the key and the
-				// ceiling is checked AFTER it, as up to 0.16.0: a deed is refused once
-				// the credits charged reach the ceiling, so the overshoot is bounded by
-				// one deed price (0.10 credit). Remove this exception in the next
-				// version, once the API joins its quote to that 401 (Sirenic ticket
-				// #471).
-				if (this.depenseMilliemes / 1000 >= plafond) {
-					throw new Error(
-						`Spending ceiling: ${this.totalPaid} credits are already charged in this execution, at or above the "Max Spend Per Execution" ceiling of ${plafond} credits (1 credit = 1 euro). ` +
-							`${PHRASE_ACTES} ${RIEN_FACTURE}`,
-					);
-				}
-				this.acteApresCoup = true;
-			} else {
-				const prix = quotedPriceUsd(sonde.entete);
-				if (prix.usd === null) throw new Error(refusDevisIllisible(prix.reason));
-				const devis = milliemesDuDevis(prix.usd);
-				const total = (this.depenseMilliemes + devis) / 1000;
-				if (total > plafond) {
-					// After a deed, the total may already be over the ceiling: say why.
-					throw new Error(
-						`Spending ceiling: this call is quoted ${devis / 1000} credits and would bring the execution total to ${total} credits, above the "Max Spend Per Execution" ceiling of ${plafond} credits (1 credit = 1 euro). ` +
-							`${this.acteApresCoup ? `${PHRASE_ACTES} ` : ''}${RIEN_FACTURE}`,
-					);
-				}
+			// Not a quote, so not a paid call: a free route answers with its data
+			// and an error stays an error, as on the wallet rail. Nothing charged.
+			if ('reponse' in sonde) return sonde.reponse;
+			if (sonde.prix.usd === null) throw new Error(refusDevisIllisible(sonde.prix.reason));
+			const devis = milliemesDuDevis(sonde.prix.usd);
+			const total = (this.depenseMilliemes + devis) / 1000;
+			if (total > plafond) {
+				throw new Error(
+					`Spending ceiling: this call is quoted ${devis / 1000} credits and would bring the execution total to ${total} credits, above the "Max Spend Per Execution" ceiling of ${plafond} credits (1 credit = 1 euro). ${RIEN_FACTURE}`,
+				);
 			}
 		}
 
@@ -178,14 +163,18 @@ export class SirenicKeyCaller implements AppelantSirenic {
 	}
 
 	/**
-	 * Asks the API for the quote of a call, WITHOUT the key: it answers 402 with
-	 * the quote, for free. Dry Run and the ceiling read prices through this one
-	 * request, so they cannot disagree on what a call costs.
+	 * Asks the API for the price of a call, WITHOUT the key, for free. Dry Run and
+	 * the ceiling read prices through this one request, so they cannot disagree on
+	 * what a call costs.
+	 *
+	 * The API states it in one of two answers: the 402 of its x402 gate, whose
+	 * quote is in a header, or, for a call it reserves to accounts, the 401 of its
+	 * access policy, whose public price is in the body. Up to 0.19.1 the API sent
+	 * that 401 without a price: a deed went out with the key and its ceiling was
+	 * checked after the call (Sirenic ticket #471).
 	 *
 	 * Any other answer is not a quote: a free route answers with its data (the
-	 * same answer it gives with the key) and an error stays an error. One
-	 * answer differs with the key, and `call` reads it: the 401 a deed gets
-	 * without one.
+	 * same answer it gives with the key) and an error stays an error.
 	 */
 	private async sonder(url: string): Promise<Sonde> {
 		const sonde = await fetch(url, {
@@ -194,17 +183,19 @@ export class SirenicKeyCaller implements AppelantSirenic {
 		});
 		if (sonde.status !== 402) {
 			const { body, binary } = await readBody(sonde);
-			return { reponse: { status: sonde.status, body, paid: 0, ...(binary ? { binary } : {}) } };
+			const reponse: CallResult = { status: sonde.status, body, paid: 0, ...(binary ? { binary } : {}) };
+			const reserve = corpsCompteRequis(reponse);
+			return reserve === null ? { reponse } : { prix: prixDuCompteRequis(reserve), statut: 401 };
 		}
 		// Read the body to the end, so the call with the key can reuse the
 		// connection: left unread, it made the next request open a new one
 		// (measured on 4 Oct 2026, about 50 ms more).
 		await sonde.arrayBuffer().catch(() => undefined);
-		return { entete: sonde.headers.get('payment-required') };
+		return { prix: quotedPriceUsd(sonde.headers.get('payment-required')), statut: 402 };
 	}
 
 	/**
-	 * A dry run WITHOUT the key: the API answers 402 with its quote.
+	 * A dry run WITHOUT the key: the API answers with its price (`sonder`).
 	 *
 	 * It is free and it is true — the quote comes from the price grid, not from
 	 * a price this node would have copied. A free route answers 200 and says so.
@@ -221,9 +212,13 @@ export class SirenicKeyCaller implements AppelantSirenic {
 		// as a dry run (up to 0.15.0), a 429 or a 503 came out of this rail as a
 		// normal item carrying no price.
 		if ('reponse' in sonde) return sonde.reponse;
-		const prix = quotedPriceUsd(sonde.entete);
+		const { prix, statut } = sonde;
+		// Said, because the same call is refused on the wallet rail.
+		const reserve =
+			statut === 401 ? ' The API reserves this call to accounts: your key opens it, a wallet does not.' : '';
 		return {
-			status: 402,
+			// The status the API answered: 402, or 401 for a call reserved to accounts.
+			status: statut,
 			body:
 				prix.usd === null
 					? {
@@ -231,15 +226,13 @@ export class SirenicKeyCaller implements AppelantSirenic {
 							would_pay_usd: null,
 							price_unavailable_reason: prix.reason,
 							resource: url,
-							message:
-								'Dry run: the route is billable, but the quote the API sent could not be read, so no price is stated (see price_unavailable_reason). Your key was not sent, so nothing was charged.',
+							message: `Dry run: the route is billable, but the price the API sent could not be read, so none is stated (see price_unavailable_reason). Your key was not sent, so nothing was charged.${reserve}`,
 						}
 					: {
 							dry_run: true,
 							would_pay_usd: prix.usd,
 							resource: url,
-							message:
-								'Dry run: would_pay_usd is the price the API quotes for this call. This rail debits the same number in credits (1 credit = 1 euro), or nothing when your monthly free quota covers the call. Your key was not sent, so nothing was charged.',
+							message: `Dry run: would_pay_usd is the price the API quotes for this call. This rail debits the same number in credits (1 credit = 1 euro), or nothing when your monthly free quota covers the call. Your key was not sent, so nothing was charged.${reserve}`,
 						},
 			paid: 0,
 			dryRun: true,

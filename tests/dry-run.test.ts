@@ -326,3 +326,74 @@ describe.each(RAILS)('Dry Run on the $rail rail, when the API answers an error',
 		expect(sortie._sirenic.paid_usd).toBe(0);
 	});
 });
+
+describe('Dry Run on the API-key rail, a call the API reserves to accounts', () => {
+	/** The 401 the API answers without a key for a deed (shape measured on 23 Dec 2026). */
+	function refusDeCompte(corps: Record<string, unknown>): Appel[] {
+		const appels: Appel[] = [];
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async (url: string | URL, init?: RequestInit) => {
+				appels.push({ url: String(url), entetes: new Headers(init?.headers) });
+				return new Response(JSON.stringify({ error: 'compte_requis', message: 'Reserved to accounts.', ...corps }), {
+					status: 401,
+					headers: { 'content-type': 'application/json' },
+				});
+			}),
+		);
+		return appels;
+	}
+	const { identifiants } = RAILS[0]!;
+	const acte = () => {
+		const ctx = contexte('apiKey', identifiants);
+		const lire = ctx.getNodeParameter.bind(ctx) as (nom: string, item: number, defaut?: unknown) => unknown;
+		const params: Record<string, unknown> = {
+			resource: 'frenchCompany',
+			operation: 'downloadDocument',
+			documentType: 'actes',
+			documentId: 'acte-essai-1',
+		};
+		return Object.assign(ctx, {
+			getNodeParameter: (nom: string, item: number, defaut?: unknown) => (nom in params ? params[nom] : lire(nom, item, defaut)),
+		});
+	};
+
+	it('Download Document on a deed: would_pay_usd is the price of the 401, and the key is not sent', async () => {
+		const appels = refusDeCompte({ price: '$0.10' });
+
+		const [items = []] = await new Sirenic().execute.call(acte());
+
+		expect(items).toHaveLength(1);
+		const sortie = items[0]!.json as Record<string, unknown> & { _sirenic: Record<string, unknown> };
+		expect(sortie.dry_run).toBe(true);
+		expect(sortie.would_pay_usd).toBe(0.1);
+		expect(sortie.message).toMatch(/reserves this call to accounts/);
+		// The status is the one the API answered.
+		expect(sortie._sirenic.status).toBe(401);
+		expect(sortie._sirenic.paid_usd).toBe(0);
+		expect(appels).toHaveLength(1);
+		expect(appels[0]!.url).toBe('https://api.example.test/v1/documents/actes/acte-essai-1');
+		expect(appels[0]!.entetes.get('X-Api-Key')).toBeNull();
+	});
+
+	it('no price in the 401, or one that cannot be read: no price, a reason', async () => {
+		for (const [corps, raison] of [
+			[{}, 'no_price_in_account_refusal'],
+			[{ price: 0.1 }, 'unreadable_price_in_account_refusal'],
+		] as const) {
+			refusDeCompte(corps);
+			const [items = []] = await new Sirenic().execute.call(acte());
+			expect(items[0]!.json.dry_run).toBe(true);
+			expect(items[0]!.json.would_pay_usd).toBeNull();
+			expect(items[0]!.json.price_unavailable_reason).toBe(raison);
+		}
+	});
+
+	it('any other 401 stays an error', async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => new Response(JSON.stringify({ error: 'cle_invalide', price: '$0.10' }), { status: 401, headers: { 'content-type': 'application/json' } })),
+		);
+		await expect(new Sirenic().execute.call(acte())).rejects.toThrow(/401/);
+	});
+});

@@ -184,7 +184,7 @@ Same routes, same prices, same responses. Only the payment header differs.
 | How you pay | Prepaid credits, in euros | A USDC payment signed per call |
 | Account | Yes | None at all |
 | Free tier | 150 calls a month, up to EUR 2 of value, on most routes ([the price list](https://api.sirenic.eu/en/offres?utm_source=n8n&utm_campaign=readme-noeud#grille) says which) | None |
-| Ceiling | Refuses a call whose quote would cross the ceiling, before sending the key (a deed download is checked after the call) | Refuses a quote above the cap, before signing |
+| Ceiling | Refuses a call whose quote would cross the ceiling, before sending the key | Refuses a quote above the cap, before signing |
 
 **Which one?** If you are a finance, CRM or procurement team, take the API key:
 there is nothing to fund and nothing to sign. The wallet exists for agents and for
@@ -231,14 +231,13 @@ reports it charged. The quote request carries no key, so the API counts it again
 per-IP rate limit (120 a minute), not the per-key one: on a shared IP, such as n8n
 Cloud's, a 429 on the quote fails the call, and nothing is charged. The quote counts
 even when the monthly free quota would cover the call, so a call that would have been
-free can be refused at the edge of the ceiling. Deed downloads require an account: their
-price cannot be read without the key, so the ceiling is checked after the call; the
-overshoot is bounded by one deed price (0.10 credit). 0 means no ceiling, and then no
-quote is asked for.
+free can be refused at the edge of the ceiling. The API reserves deed downloads and
+watches on a person to accounts: it states their price in its refusal, and the ceiling
+reads it there. 0 means no ceiling, and then no quote is asked for.
 
 Both rails read the quote before paying and refuse the call that would take the execution
 above its ceiling: before signing on the wallet rail, before sending the key on the
-API-key rail (deed downloads aside).
+API-key rail.
 
 `paid_usd` (the call) and `execution_total_usd` (the execution so far) sit in `_sirenic`
 on every item of the Sirenic node that carries them, in the unit given by

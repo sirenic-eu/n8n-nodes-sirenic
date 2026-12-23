@@ -293,16 +293,23 @@ export function readQuote(
 }
 
 /** Why a dry run states no price. A closed list, returned to the workflow. */
-export type PriceUnavailable = QuoteUnreadable | 'no_usdc_on_base_option';
+export type PriceUnavailable =
+	| QuoteUnreadable
+	| 'no_usdc_on_base_option'
+	// The two reasons of a call the API reserves to accounts, whose price is in the
+	// body of its 401 (cle-api.ts).
+	| 'no_price_in_account_refusal'
+	| 'unreadable_price_in_account_refusal';
+
+/** The price of a call as read from what the API answers without payment. */
+export type QuotedPrice = { usd: number } | { usd: null; reason: PriceUnavailable };
 
 /**
  * The price a 402 quotes, in dollars: the amount of its USDC option on Base,
  * read without paying it. When there is no such price, `null` comes with its
  * reason, never with a guess.
  */
-export function quotedPriceUsd(
-	header: string | null,
-): { usd: number } | { usd: null; reason: PriceUnavailable } {
+export function quotedPriceUsd(header: string | null): QuotedPrice {
 	const lecture = readQuote(header);
 	if ('unreadable' in lecture) return { usd: null, reason: lecture.unreadable };
 	const usdc = (lecture.quote.accepts ?? []).find(isUsdcOnBase);

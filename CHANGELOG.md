@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.20.0 (not published)
+
+### API-key rail: the ceiling now covers deeds and watches on a person
+
+Sirenic reserves two calls to accounts: the download of a filed deed, and a watch on a
+person (`dirigeant:Name`). Without a key it answered them with a 401 and no price, so the
+node sent the key first and checked Max Spend Per Execution after the call: an execution
+could end above its ceiling by the price of that call, one deed (0.10 credit) or a whole
+watch ($0.05 to $0.50 per target).
+
+The API now states the price in that 401. The node reads it there, before the key is sent,
+and refuses the call that would cross the ceiling, as it does for every other call. No
+exception is left. If the price is missing or cannot be read, the call is refused and
+nothing is charged.
+
+**What can change for a workflow:** under a ceiling, the deed that used to go over it is now
+refused. Raise Max Spend Per Execution if you want it.
+
+### Dry Run states the price of a deed
+
+On the API-key rail, Dry Run of Download Document on a deed failed with a 401. It now returns
+`would_pay_usd`, like any other call, and says that the call is reserved to accounts.
+`_sirenic.status` is 401 there, the status the API answered. `price_unavailable_reason` has
+two more values: `no_price_in_account_refusal` and `unreadable_price_in_account_refusal`.
+
 ## 0.19.1 (2026-12-22)
 
 ### The prices shown are the ones the API serves
