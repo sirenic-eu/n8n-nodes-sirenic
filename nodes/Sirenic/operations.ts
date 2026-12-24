@@ -1256,12 +1256,13 @@ export const RESOURCES: Resource[] = [
 				notFoundIsEmpty: true,
 			},
 					/**
-			 * // Coverage and licence, said before the call rather than after. // Seven registers only
-			 * (CH, GB, HR, IE, LT, LV, RO): a country absent from // the list above has no route here
+			 * // Coverage and licence, said before the call rather than after. // Eight registers only
+			 * (CH, GB, HR, IE, LT, LV, PL, RO): a country absent from // the list above has no route here
 			 * — that is not an empty record. // An absence of proceeding is a measured fact on a complete
 			 * register in GB, LV, // HR, LT, IE and RO (publication being compulsory there), but NOT
 			 * in CH: // the SOGC/SHAB online archive only starts in 2021, so a bankruptcy older than //
-			 * that is outside the window, not absent. // Freshness differs by country: GB and CH are live,
+			 * that is outside the window, not absent. // Freshness differs by country: GB, CH and PL are live
+			 * (PL: a proceeding not yet entered in the KRS is not seen),
 			 * LV, HR, LT and IE are daily // snapshots, RO is a monthly snapshot. The routes fail closed (503) rather than answer on a
 			 * stale stock. // CZ was closed by the API (410, seen on
 			 * 2026-12-22). //
@@ -1269,7 +1270,8 @@ export const RESOURCES: Resource[] = [
 			 * practitioners reported carry name and role only, never an address; HR returns // the facts
 			 * extracted from court decisions, never the decision text. // Licences: GB Open Government
 			 * Licence v3.0 (Companies House) · LV Uzņēmumu // reģistrs, CC0 · HR Sudski registar (Ministry
-			 * of Justice), attribution // required · LT data.gov.lt CC BY 4.0 · IE CRO CC BY 4.0 · RO ONRC
+			 * of Justice), attribution // required · LT data.gov.lt CC BY 4.0 · IE CRO CC BY 4.0 · PL KRS open API
+			 * (Ministry of Justice) · RO ONRC
 			 * // data.gov.ro CC BY 4.0 · // CH SOGC/SHAB (SECO).
 			 */
 			{
@@ -1277,12 +1279,12 @@ export const RESOURCES: Resource[] = [
 				name: 'Get Insolvency Record',
 				action: 'Get a company insolvency record',
 				description:
-					'Insolvency proceedings for a company, from the official register of each country covered (CH, GB, HR, IE, LT, LV, RO): dates, court and case reference. No proceeding is an explicit measured answer, except in Switzerland (archive since 2021). ($0.02, Ireland $0.01).',
+					'Insolvency proceedings for a company, from the official register of each country covered (CH, GB, HR, IE, LT, LV, PL, RO): dates, court and case reference. No proceeding is an explicit measured answer, except in Switzerland (archive since 2021). ($0.02, Ireland $0.01).',
 				path: (p) => {
 					// Closed by the API (410 route_fermee): a workflow saved with this country says so, before any call.
 					if (p('country') === 'CZ') {
 						throw new Error(
-							'Insolvency records are no longer served for Czechia: Sirenic closed this route. Countries covered: CH, GB, HR, IE, LT, LV, RO.',
+							'Insolvency records are no longer served for Czechia: Sirenic closed this route. Countries covered: CH, GB, HR, IE, LT, LV, PL, RO.',
 						);
 					}
 					return `/v1/eu/entreprise/${enc(p('country'))}/${enc(p('companyId'))}/insolvabilite`;
@@ -1300,6 +1302,7 @@ export const RESOURCES: Resource[] = [
 							{ name: 'Ireland', value: 'IE' },
 							{ name: 'Latvia', value: 'LV' },
 							{ name: 'Lithuania', value: 'LT' },
+							{ name: 'Poland', value: 'PL' },
 							{ name: 'Romania', value: 'RO' },
 							{ name: 'Switzerland', value: 'CH' },
 							{ name: 'United Kingdom', value: 'GB' },
@@ -1311,7 +1314,7 @@ export const RESOURCES: Resource[] = [
 						type: 'string',
 						required: true,
 						placeholder: 'NI017460',
-						description: 'The register\'s own identifier, under its own name in the API: CH the UID CHE-138.657.350 (id) · GB the Companies House company number (company_number) · HR an eleven-digit OIB, an 8- or 9-digit MBS also accepted (oib) · IE a CRO number of one to seven digits (numero) · LT a nine-digit JAR code (kodas) · LV an eleven-digit registration number (regnr) · RO the CUI, RO prefix accepted (cui).',
+						description: 'The register\'s own identifier, under its own name in the API: CH the UID CHE-138.657.350 (id) · GB the Companies House company number (company_number) · HR an eleven-digit OIB, an 8- or 9-digit MBS also accepted (oib) · IE a CRO number of one to seven digits (numero) · LT a nine-digit JAR code (kodas) · LV an eleven-digit registration number (regnr) · PL the ten-digit KRS number, leading zeros required, not the NIP nor the REGON (krs) · RO the CUI, RO prefix accepted (cui).',
 					},
 				],
 			},

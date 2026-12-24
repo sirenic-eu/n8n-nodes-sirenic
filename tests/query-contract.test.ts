@@ -114,10 +114,19 @@ describe('query contract — parameters the API requires', () => {
 	it('the Czech insolvency route is closed (410): the country is no longer offered, and a saved workflow is refused before the call', () => {
 		const op = findOperation('europeanCompany', 'getInsolvency')!;
 		const pays = op.fields!.find((f) => f.name === 'country')!.options!.map((o) => o.value);
-		expect(pays).toEqual(['HR', 'IE', 'LV', 'LT', 'RO', 'CH', 'GB']);
+		expect(pays).toEqual(['HR', 'IE', 'LV', 'LT', 'PL', 'RO', 'CH', 'GB']);
 		expect(op.description).not.toContain('CZ');
 		expect(() => build('europeanCompany', 'getInsolvency', { country: 'CZ', companyId: '27082440' })).toThrow(/Czechia/);
 		expect(build('europeanCompany', 'getInsolvency', { country: 'IE', companyId: '104547' })).toBe('/v1/eu/entreprise/IE/104547/insolvabilite');
+	});
+
+	it('Get Insolvency Record offers Poland, sold by the API at $0.02, under its KRS number', () => {
+		const op = findOperation('europeanCompany', 'getInsolvency')!;
+		expect(op.description).toContain('PL');
+		expect(op.fields!.find((f) => f.name === 'companyId')!.description).toContain('ten-digit KRS number, leading zeros required');
+		expect(build('europeanCompany', 'getInsolvency', { country: 'PL', companyId: '0000034143' })).toBe(
+			'/v1/eu/entreprise/PL/0000034143/insolvabilite',
+		);
 	});
 
 	it('the operations whose quote is above the default Max Amount Per Call say so', () => {

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Get Insolvency Record covers Poland
+
+The API has sold the Polish insolvency record (National Court Register, KRS) at $0.02, but the
+country was missing from the list of the node. Choose Poland and give the ten-digit KRS
+number, leading zeros included.
+
 ## 0.20.0 (2026-12-23)
 
 ### API-key rail: the ceiling now covers deeds and watches on a person

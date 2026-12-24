@@ -99,7 +99,7 @@ and [get your supplier master data ready for French e-invoicing](https://api.sir
 | **Screen Sanctions** | A name against 6 official lists (UN, EU, OFAC, UK, French freezes, Swiss SECO) | $0.02 |
 | **Get European Company** | One schema across the seventeen national registers listed under *Coverage* | $0.01 |
 | **Get Company Officers** (EU) | Officers and board members from seven national registers, one schema: CY, DK, EE, GB, LV, NO, RO | $0.01 |
-| **Get Insolvency Record** (EU) | Insolvency proceedings from seven official registers: CH, GB, HR, IE, LT, LV, RO | $0.02 (IE $0.01) |
+| **Get Insolvency Record** (EU) | Insolvency proceedings from eight official registers: CH, GB, HR, IE, LT, LV, PL, RO | $0.02 (IE $0.01) |
 | **Verify Invoice** | The three identifiers printed on an invoice at once: SIREN against Sirene, VAT against VIES, IBAN form and bank | $0.02 |
 | **Compare French Companies** | Two to five side by side: per-axis rankings only, never an overall winner | $0.12 per company |
 | **Get Expiring Public Contracts** | Public contracts whose estimated end date falls in your window: buyers re-tender 4 to 9 months ahead | $0.05 |
