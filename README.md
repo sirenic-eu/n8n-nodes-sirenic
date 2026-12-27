@@ -69,7 +69,7 @@ For a counterparty outside France, ***Verify a European supplier before payment*
 returns the same verdict, plus Peppol reachability for Belgium and, uniquely in Poland,
 whether the IBAN is **declared by that taxpayer** in the official White List (*wykaz
 podatników VAT*). Paying more than **15,000 PLN** into an undeclared account costs the buyer
-the VAT deduction and creates joint liability for the VAT.
+the income tax deduction of that expense and creates joint liability for the VAT.
 
 Two limits, carried by the responses themselves and worth repeating here:
 

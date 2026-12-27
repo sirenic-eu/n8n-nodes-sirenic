@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.20.1 (2026-12-27)
+
+### Verify European Supplier states the Polish rule correctly
+
+The README and the description of the operation said that paying more than 15,000 PLN into an
+account missing from the Polish White List costs the buyer the VAT deduction. That was wrong.
+The buyer loses the income tax deduction of that expense (corporate income tax act, article
+15d; personal income tax act, article 22p) and becomes jointly liable for the VAT the
+supplier owes on the transaction. The check itself, its reasons and its price are the same.
 
 ### Get Insolvency Record covers Poland
 

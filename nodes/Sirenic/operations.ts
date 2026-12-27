@@ -149,7 +149,7 @@ export const RESOURCES: Resource[] = [
 				name: 'Verify European Supplier',
 				action: 'Verify a European supplier before payment',
 				description:
-					'Verify a European supplier before payment, by country and national identifier: registry identity, VAT checked against VIES, Peppol reachability for Belgium (B2B mandate live since 1 January 2026) and, in Poland, whether the IBAN is declared by that taxpayer in the official White List (paying more than 15,000 PLN into an undeclared account costs the buyer the VAT deduction and creates joint liability for the VAT). Same deterministic verdict, closed-list reasons. ($0.03).',
+					'Verify a European supplier before payment, by country and national identifier: registry identity, VAT checked against VIES, Peppol reachability for Belgium (B2B mandate live since 1 January 2026) and, in Poland, whether the IBAN is declared by that taxpayer in the official White List (paying more than 15,000 PLN into an undeclared account costs the buyer the income tax deduction of that expense and creates joint liability for the VAT). Same deterministic verdict, closed-list reasons. ($0.03).',
 				path: (p) =>
 					`/v1/eu/facturation/dossier?pays=${enc(p('country'))}&id=${enc(p('companyId'))}${p('iban') ? `&iban=${enc(p('iban'))}` : ''}`,
 				fields: [
